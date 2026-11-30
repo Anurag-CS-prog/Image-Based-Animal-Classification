@@ -1,69 +1,149 @@
 const imageInput = document.getElementById("imageInput");
+const uploadArea = document.getElementById("uploadArea");
+const browseButton = document.getElementById("browseButton");
+
 const fileName = document.getElementById("fileName");
 const preview = document.getElementById("preview");
+
 const predictButton = document.getElementById("predictButton");
-
 const loading = document.getElementById("loading");
-const result = document.getElementById("result");
+const errorMessage = document.getElementById("errorMessage");
 
+const result = document.getElementById("result");
 const prediction = document.getElementById("prediction");
 const confidence = document.getElementById("confidence");
+const confidenceBar = document.getElementById("confidenceBar");
+
+let selectedImage = null;
+let previewURL = null;
 
 
-// Image selection
-imageInput.addEventListener("change", function () {
-
-    const file = imageInput.files[0];
-
-    if (!file) {
-        return;
-    }
-
-    fileName.textContent = file.name;
-
-    const imageURL = URL.createObjectURL(file);
-
-    preview.src = imageURL;
-    preview.style.display = "block";
-
-    result.style.display = "none";
+// Open file browser
+browseButton.addEventListener("click", () => {
+    imageInput.click();
 });
 
 
-// Prediction
-predictButton.addEventListener("click", async function () {
+// Select image
+imageInput.addEventListener("change", () => {
+    handleImage(imageInput.files[0]);
+});
 
-    const file = imageInput.files[0];
+
+// Drag and drop events
+uploadArea.addEventListener("dragover", (event) => {
+    event.preventDefault();
+    uploadArea.classList.add("drag-active");
+});
+
+uploadArea.addEventListener("dragleave", (event) => {
+    if (!uploadArea.contains(event.relatedTarget)) {
+        uploadArea.classList.remove("drag-active");
+    }
+});
+
+uploadArea.addEventListener("drop", (event) => {
+    event.preventDefault();
+    uploadArea.classList.remove("drag-active");
+
+    const file = event.dataTransfer.files[0];
+
+    if (!file) return;
+
+    handleImage(file);
+});
+
+
+// Image validation and preview
+function handleImage(file) {
+
+    selectedImage = null;
+
+    result.hidden = true;
+    errorMessage.textContent = "";
+    predictButton.disabled = true;
+
+    if (previewURL) {
+        URL.revokeObjectURL(previewURL);
+        previewURL = null;
+    }
+
+    preview.hidden = true;
+    imageInput.value = "";
 
     if (!file) {
-        alert("Please select an animal image first.");
+        fileName.textContent = "No image selected";
+        return;
+    }
+
+    const allowedTypes = [
+        "image/jpeg",
+        "image/png",
+        "image/webp"
+    ];
+
+    if (!allowedTypes.includes(file.type)) {
+        errorMessage.textContent =
+            "Please select a JPG, JPEG, PNG or WEBP image.";
+
+        fileName.textContent = "Invalid image file";
+        return;
+    }
+
+    if (file.size > 10 * 1024 * 1024) {
+        errorMessage.textContent =
+            "Image size must be less than 10 MB.";
+
+        fileName.textContent = "Image is too large";
+        return;
+    }
+
+    selectedImage = file;
+
+    // Keep selected or dropped image in input
+    const transfer = new DataTransfer();
+    transfer.items.add(file);
+    imageInput.files = transfer.files;
+
+    fileName.textContent =
+        file.name + " (" +
+        (file.size / (1024 * 1024)).toFixed(2) +
+        " MB)";
+
+    previewURL = URL.createObjectURL(file);
+    preview.src = previewURL;
+    preview.hidden = false;
+
+    predictButton.disabled = false;
+}
+
+
+// Automatic animal prediction
+predictButton.addEventListener("click", async () => {
+
+    if (!selectedImage) {
+        errorMessage.textContent =
+            "Please upload an image first.";
         return;
     }
 
     const formData = new FormData();
-    formData.append("file", file);
+    formData.append("file", selectedImage);
 
     predictButton.disabled = true;
-    loading.style.display = "block";
-    result.style.display = "none";
+    loading.hidden = false;
+    result.hidden = true;
+    errorMessage.textContent = "";
 
     try {
 
-        console.log("Sending image to API...");
-
-        const response = await fetch(
-           "http://127.0.0.1:8000/predict",
-            {
-                method: "POST",
-                body: formData
-            }
-        );
-
-        console.log("API status:", response.status);
+        // Backend automatically selects the suitable model
+        const response = await fetch("/predict/auto", {
+            method: "POST",
+            body: formData
+        });
 
         const data = await response.json();
-
-        console.log("API response:", data);
 
         if (!response.ok) {
             throw new Error(
@@ -72,21 +152,30 @@ predictButton.addEventListener("click", async function () {
         }
 
         prediction.textContent = data.prediction;
-        confidence.textContent = data.confidence + "%";
 
-        result.style.display = "block";
+        const score = Number(data.confidence);
+
+        if (!Number.isFinite(score)) {
+            throw new Error(
+                "Invalid confidence received from server."
+            );
+        }
+
+        confidence.textContent = score.toFixed(2) + "%";
+
+        confidenceBar.style.width =
+            Math.max(0, Math.min(100, score)) + "%";
+
+        result.hidden = false;
 
     } catch (error) {
 
-        console.error("ERROR:", error);
-
-        alert(
-            "Error: " + error.message
-        );
+        errorMessage.textContent = error.message;
 
     } finally {
 
-        predictButton.disabled = false;
-        loading.style.display = "none";
+        loading.hidden = true;
+        predictButton.disabled = !selectedImage;
+
     }
 });

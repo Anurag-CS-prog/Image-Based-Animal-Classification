@@ -3,80 +3,126 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-    <title>Animal Type Classification</title>
-
+    <meta name="theme-color" content="#10172e">
+    <title>AI Animal Classification System</title>
     <link rel="stylesheet" href="/static/style.css">
 </head>
-
 <body>
 
-    <div class="container">
+    <main class="container">
 
-        <div class="card">
+        <header class="header">
+            <div class="brand">✦ AI POWERED CLASSIFICATION</div>
+            <h1>Animal Classification System</h1>
+            <p>Discover and identify animals using Deep Learning</p>
+        </header>
 
-            <h1>Animal Type Classification</h1>
+        <section class="card">
 
-            <p class="subtitle">
-                Identify whether the animal is a Cattle or Buffalo
-            </p>
+            <div class="section-heading">
+                <span class="section-tag">IMAGE RECOGNITION</span>
+                <h2>Identify Your Animal</h2>
+                <p>Upload an image and let our AI model recognize the animal.</p>
+            </div>
 
-            <div class="upload-section">
+            <div class="form-group">
+                <label>Upload Animal Image</label>
 
-                <label for="imageInput" class="upload-button">
-                    Choose Animal Image
-                </label>
+                <div class="upload-area" id="uploadArea">
 
-                <input
-                    type="file"
-                    id="imageInput"
-                    accept="image/jpeg, image/png, image/webp"
-                    hidden
-                >
+                    <div class="upload-icon">
+                        <span>↑</span>
+                    </div>
 
-                <p id="fileName">
-                    No image selected
-                </p>
+                    <h3>Drag & Drop Your Image</h3>
+                    <p class="upload-title">
+                        Or browse an image from your device
+                    </p>
 
+                    <button type="button" id="browseButton"
+                            class="browse-button">
+                        <span>＋</span> Choose Image
+                    </button>
+
+                    <input type="file" id="imageInput"
+                           accept=".jpg,.jpeg,.png,.webp"
+                           hidden>
+
+                    <p class="upload-subtitle">
+                        Supported: JPG, JPEG, PNG, WEBP
+                    </p>
+                    <p class="upload-limit">Maximum file size: 10 MB</p>
+
+                    <div class="file-info">
+                        <span class="file-symbol">▧</span>
+                        <p id="fileName" class="file-name">
+                            No image selected
+                        </p>
+                    </div>
+
+                </div>
             </div>
 
             <div class="preview-container">
-                <img
-                    id="preview"
-                    src=""
-                    alt="Image Preview"
-                >
+                <div class="preview-heading">
+                    <span>Image Preview</span>
+                </div>
+                <img id="preview" alt="Selected animal preview" hidden>
             </div>
 
-            <button id="predictButton">
-                Predict Animal
+            <button id="predictButton" disabled>
+                <span>✦</span> Identify Animal
             </button>
 
-            <div id="loading" class="loading">
-                Predicting...
-            </div>
+            <p id="loading" hidden>
+                <span class="loader"></span>
+                Analyzing image... Please wait.
+            </p>
 
-            <div id="result" class="result">
+            <p id="errorMessage" class="error"></p>
 
-                <h2>Prediction Result</h2>
+            <section id="result" class="result" hidden>
 
-                <p>
-                    Animal:
-                    <span id="prediction">-</span>
-                </p>
+                <div class="result-heading">
+                    <span class="result-icon">✓</span>
+                    <div>
+                        <h2>Prediction Result</h2>
+                        <p>Image analysis completed</p>
+                    </div>
+                </div>
 
-                <p>
-                    Confidence:
-                    <span id="confidence">-</span>
-                </p>
+                <div class="result-details">
 
-            </div>
+                    <div class="result-item">
+                        <span>Predicted Animal</span>
+                        <strong id="prediction"></strong>
+                    </div>
 
-        </div>
+                    <div class="confidence-section">
+                        <div class="confidence-label">
+                            <span>Prediction Confidence</span>
+                            <strong id="confidence"></strong>
+                        </div>
 
-    </div>
+                        <div class="progress-track">
+                            <div id="confidenceBar"
+                                 class="progress-fill"></div>
+                        </div>
+                    </div>
 
-  <script src="/static/script.js"></script>
+                </div>
+            </section>
 
+        </section>
+
+        <footer>
+            <p>AI-Based Animal Classification System</p>
+            <span>64 Animal Categories · MobileNetV2 · Deep Learning</span>
+            <p class="footer-note">Powered by Artificial Intelligence</p>
+        </footer>
+
+    </main>
+
+    <script src="/static/script.js"></script>
 </body>
 </html>
